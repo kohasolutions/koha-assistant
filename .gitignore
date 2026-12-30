@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.venv/
+dist/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+test-run.txt
+ai-test-run.txt

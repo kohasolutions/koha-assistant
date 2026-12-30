@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Koha assistant</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<header>
+  <h1>Koha assistant</h1>
+  <p id="where"></p>
+  <button type="button" id="diary-open" class="plain">Diary</button>
+</header>
+
+<main>
+  <section aria-label="Common tasks">
+    <div id="tasks" class="tasks"></div>
+    <form id="task-form" class="task-form" hidden></form>
+  </section>
+  <div id="talk" class="talk" role="log" aria-label="Conversation" tabindex="0">
+    <p class="empty" id="empty">Ask about a book, a patron, loans or holds. Speak with the microphone, type below, or press a button above.</p>
+  </div>
+</main>
+
+<footer>
+  <p id="heard" class="heard" aria-live="polite"></p>
+  <form id="ask">
+    <button type="button" id="mic" class="mic" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm6-3a6 6 0 0 1-5 5.9V21h-2v-3.1A6 6 0 0 1 6 12h2a4 4 0 0 0 8 0Z"/></svg>
+      <span id="mic-text">Speak</span>
+    </button>
+    <label class="hidden" for="text">Your question</label>
+    <input id="text" autocomplete="off" maxlength="1000" dir="auto" placeholder="Do we have Intermediate Perl?">
+    <button type="submit" class="main">Ask</button>
+  </form>
+  <div class="options">
+    <label>Language I speak <select id="language"></select></label>
+    <label><input type="checkbox" id="aloud"> Read answers aloud</label>
+    <span id="privacy"></span>
+  </div>
+</footer>
+
+<dialog id="voice-note" aria-labelledby="voice-title">
+  <h2 id="voice-title">Before you use the microphone</h2>
+  <p>Your browser turns speech into text, not this program. Chrome sends the recording to Google and Edge sends it to Microsoft. If you say a patron's name, they receive that too.</p>
+  <p>Typing sends nothing to them.</p>
+  <form method="dialog">
+    <button value="no">Cancel</button>
+    <button value="yes" class="main">Use the microphone</button>
+  </form>
+</dialog>
+
+<dialog id="diary" aria-labelledby="diary-title">
+  <h2 id="diary-title">Diary</h2>
+  <p>The last 50 questions and changes. It stays on this computer for 90 days.</p>
+  <ul id="diary-list"></ul>
+  <form method="dialog"><button class="main">Close</button></form>
+</dialog>
+</body>
+</html>

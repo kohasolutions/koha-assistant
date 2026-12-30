@@ -1,0 +1,131 @@
+# koha-assistant
+
+Ask your Koha library system by voice or by typing. It finds books, free copies, loans, holds, fines and overdue items,
+and shows them as tables. It can place or cancel a hold and renew a loan, but only after you press **Confirm**.
+
+[![Checks](https://github.com/kohasolutions/koha-assistant/actions/workflows/ci.yml/badge.svg)](https://github.com/kohasolutions/koha-assistant/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/koha-assistant)](https://pypi.org/project/koha-assistant/)
+[![MIT licence](https://img.shields.io/badge/licence-MIT-blue)](https://github.com/kohasolutions/koha-assistant/blob/main/LICENSE)
+
+![A hold waiting for Confirm](https://raw.githubusercontent.com/kohasolutions/koha-assistant/main/docs/page.png)
+
+It runs on your own computer and talks to Koha through its REST API. Nothing is installed on the Koha server.
+
+## Quick start
+
+You need Python 3.11 or newer and an API key of your Koha.
+[How to switch the API on and make a key](https://github.com/kohasolutions/koha-api-client#before-you-start-switch-the-api-on-in-koha).
+
+```bash
+pipx install koha-api-client
+pipx install koha-assistant
+koha-api login          # the address of your Koha and the key
+koha-assistant setup    # choose the AI, or none
+koha-assistant          # opens the page
+```
+
+## What you can ask
+
+| | Without AI | With AI |
+|---|---|---|
+| Find a book, how many copies are free and where | button | "Do we have Intermediate Perl?" |
+| Find a patron, then loans, holds or fines | button | "What has Edna Acosta borrowed?" |
+| Overdue loans, for one library or all | button | "What is more than 30 days late at Centerville?" |
+| Items added lately | button | "What did we add this month?" |
+| Place or cancel a hold, renew a loan | button, then Confirm | "Hold it for her", then Confirm |
+
+Without an AI, what you say or type is searched in the catalogue.
+
+It never deletes records, never changes permissions or settings, and never sends messages.
+
+## What the Koha key needs
+
+Make a patron only for this program, with only these permissions:
+
+| For | Permission |
+|---|---|
+| Books, copies and libraries | `catalogue` |
+| Patrons | `borrowers`: `list_borrowers` |
+| Loans and renewals | `circulate`: `circulate_remaining_permissions` |
+| Holds | `reserveforothers`: `place_holds` |
+| Fines (leave out if not needed) | `borrowers`: `edit_borrowers`, and `updatecharges`: `remaining_permissions` |
+
+## Choosing the AI
+
+`koha-assistant setup` offers:
+
+1. **DeepSeek**, with your own key from [platform.deepseek.com](https://platform.deepseek.com). There is no monthly
+   fee: you top up a balance and pay for what you use, at a low price
+   ([their prices](https://api-docs.deepseek.com/quick_start/pricing)). Its privacy policy says it stores personal data
+   in China. The default model is `deepseek-flash`. What we checked with it: [AI-TESTED.md](AI-TESTED.md).
+2. **Claude**, with your own Anthropic key, also paid by use. The default model is `claude-opus-5-6`. If it declines a
+   question, Anthropic may answer with another Claude model. We have not yet run our checks with Claude.
+3. **Another server** that accepts the Anthropic Messages API, for example a model on your own computer. It must be able
+   to use tools. We have not tested a particular local model yet: tell us what works for you.
+4. **None**.
+
+## Privacy
+
+- **The AI does not get names from Koha.** An online AI sees `[patron 12]` instead of the name, and no card number or
+  e-mail address. Your screen shows the names. You can allow names in `koha-assistant setup`.
+- **What you type or say is always sent to the AI**, so a name you say is sent too. So are titles, dates and amounts.
+- **The microphone uses your browser's own speech recognition.** Chrome sends the recording to Google, Edge to Microsoft.
+  The page says so before the first use. Typing avoids it.
+- Anthropic keeps requests to the default model for 30 days. Ask your library's data protection officer before you
+  switch an online AI on.
+- The page answers only on your own computer. The Koha key never reaches the page or the AI.
+- The diary of questions and changes stays on your computer for 90 days. `koha-assistant clear-diary` deletes it.
+
+## Languages
+
+You can choose 12 languages for speaking, among them English, Urdu, Arabic and Hindi. How well speech is understood is
+up to your browser. We have not measured it yet. The buttons are in English.
+
+## In Claude Desktop and other AI apps
+
+The same tools work in apps that support MCP:
+
+```json
+{ "mcpServers": { "koha": { "command": "koha-assistant", "args": ["mcp"] } } }
+```
+
+A change opens a page in your browser and waits there for Confirm. The AI cannot press it. The app's own AI gets no names
+from Koha unless you allowed them in `koha-assistant setup`.
+
+## How it is tested
+
+Every release is run against a real Koha with a real browser: [TESTED.md](https://github.com/kohasolutions/koha-assistant/blob/main/TESTED.md)
+lists the version and each check.
+
+## Help and changes
+
+Found a problem? [Open an issue](https://github.com/kohasolutions/koha-assistant/issues). Please leave out patrons' names.
+
+<!-- about:start -->
+## About Koha Solutions
+
+**Koha Solutions** helps libraries run Koha well: Koha hosting, migration and support for libraries worldwide.
+Our mission: empowering libraries with smart digital solutions.
+
+We work with college, university, school and public libraries, entirely online. What we do:
+
+- **Koha Cloud** ([myopac.com](https://myopac.com)): Koha's library workflows as a fully managed service. We set it
+  up, host it, back it up and upgrade it, so the library can look after its readers instead of a server.
+- **Koha Certificate** ([kohasolutions.com/koha-certificate](https://kohasolutions.com/koha-certificate)): Koha
+  training on a running library system, with assignments scored from the work trainees actually do.
+- **Custom websites** for libraries and institutions, built by the same team
+  ([kohasolutions.com/custom-website](https://kohasolutions.com/custom-website)).
+- **Services** for libraries that run their own Koha: installation, migration from other systems, support,
+  customisation, RFID and multilingual catalogues ([kohasolutions.com/koha-services](https://kohasolutions.com/koha-services)).
+
+The tools in this organisation are free and open source, built from the problems we solve for libraries every day.
+Practical answers to everyday Koha questions are in our [knowledge base](https://kohasolutions.com/knowledge-base).
+
+**Talk to us:** [kohasolutions.com/contact](https://kohasolutions.com/contact) ·
+[LinkedIn](https://www.linkedin.com/company/kohasolutions) · [YouTube](https://www.youtube.com/@kohasolutions) ·
+[GitHub](https://github.com/kohasolutions)
+<!-- about:end -->
+
+## Licence
+
+MIT. Not affiliated with or endorsed by the Koha Community; Koha is free software at <https://koha-community.org>.

@@ -1,0 +1,51 @@
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[project]
+name = "koha-assistant"
+description = "Ask a Koha library system by voice or typing: books, loans, overdues and holds, with a person confirming every change"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+authors = [{ name = "Koha Solutions" }]
+keywords = ["koha", "koha-ils", "library", "ai", "voice", "assistant", "mcp"]
+classifiers = [
+  "Environment :: Web Environment",
+  "Intended Audience :: End Users/Desktop",
+  "Programming Language :: Python :: 3",
+  "Typing :: Typed",
+]
+dynamic = ["version"]
+dependencies = ["koha-api-client>=1.0.1,<2", "anthropic>=2.25,<3", "mcp>=2.4,<3"]
+
+[project.urls]
+Homepage = "https://github.com/kohasolutions/koha-assistant"
+
+[project.scripts]
+koha-assistant = "koha_assistant.cli:main"
+
+[dependency-groups]
+dev = ["build", "mypy", "pytest", "ruff"]
+
+[tool.hatch.version]
+path = "src/koha_assistant/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/koha_assistant"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "SIM", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S", "RUF001"]
+
+[tool.mypy]
+strict = true
+files = ["src"]
+python_version = "3.11"
