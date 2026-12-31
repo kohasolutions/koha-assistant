@@ -1,7 +1,8 @@
 # koha-assistant
 
-Ask your Koha library system by voice or by typing. It finds books, free copies, loans, holds, fines and overdue items,
-and shows them as tables. It can place or cancel a hold and renew a loan, but only after you press **Confirm**.
+An open-source AI assistant for Koha: ask your library system by voice or by typing. It finds books, free copies,
+loans, holds, fines and overdue items, and shows them as tables. It can place or cancel a hold and renew a loan, but
+only after you press **Confirm**.
 
 [![Checks](https://github.com/kohasolutions/koha-assistant/actions/workflows/ci.yml/badge.svg)](https://github.com/kohasolutions/koha-assistant/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/koha-assistant)](https://pypi.org/project/koha-assistant/)
