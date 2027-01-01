@@ -82,22 +82,102 @@ Make a patron only for this program, with only these permissions:
 You can choose 12 languages for speaking, among them English, Urdu, Arabic and Hindi. How well speech is understood is
 up to your browser. We have not measured it yet. The buttons are in English.
 
-## In Claude Desktop and other AI apps
+## Connect it to Claude Desktop and other AI apps (MCP)
 
-The same tools work in apps that support MCP:
+MCP (Model Context Protocol) is a common way for an AI app to use other programs. With it, you ask about your Koha
+inside the AI app you already use, and the app fetches the answer through koha-assistant.
 
-```json
-{ "mcpServers": { "koha": { "command": "koha-assistant", "args": ["mcp"] } } }
+### What you gain
+
+- **No second AI key.** The app's own AI answers, so you can skip `koha-assistant setup`.
+- **Koha beside your other work.** Ask for the overdue loans of one library, then have the app write a summary or a
+  reminder text from them in the same chat.
+- **The same safety.** The app can look things up, but a hold, a cancellation or a renewal still waits for your Confirm.
+- **One setup for many apps.** Any app that can start a local MCP server (also called "stdio") can use it. An AI website
+  in the browser cannot, because this server runs on your own computer.
+
+Use the page that `koha-assistant` opens when you want to speak, press buttons or work without an AI.
+
+### Step 1: Install it and connect it to Koha
+
+```bash
+pipx install koha-api-client
+pipx install koha-assistant
+koha-api login          # the address of your Koha and the key
 ```
 
-A change opens a page in your browser and waits there for Confirm. The AI cannot press it. The app's own AI gets no names
-from Koha unless you allowed them in `koha-assistant setup`.
+### Step 2: Find where the program is
+
+An app started from a menu often does not know the short name `koha-assistant`, so give it the full path.
+
+On macOS and Linux:
+
+```bash
+which koha-assistant
+```
+
+On Windows:
+
+```powershell
+where.exe koha-assistant
+```
+
+### Step 3: Add it to your app
+
+**Claude Desktop.** Open **Settings**, then **Developer**, then **Edit Config**. Put this in the file, with your own path
+from step 2:
+
+```json
+{
+  "mcpServers": {
+    "koha": {
+      "command": "/home/you/.local/bin/koha-assistant",
+      "args": ["mcp"]
+    }
+  }
+}
+```
+
+On Windows, write each `\` in the path twice: `C:\\Users\\you\\...`. If the file already has `mcpServers`, add only the
+`koha` part inside it. Save, quit Claude Desktop completely and open it again.
+
+**Claude Code.** Run this once:
+
+```bash
+claude mcp add --scope user koha -- koha-assistant mcp
+```
+
+**Another app.** Look for "MCP servers" in its settings. Choose a local or stdio server, with the path from step 2 as the
+command and `mcp` as the argument.
+
+### Step 4: Try it
+
+Ask: "Which libraries are in my Koha?" The app may first ask if it may use the tool. Then try "Do we have Intermediate
+Perl, and is a copy free?"
+
+### What the app can use
+
+| Tools | What they do |
+|---|---|
+| `find_books`, `new_items`, `list_libraries` | Look up books, free copies, new items and libraries |
+| `find_patron`, `patron_loans`, `patron_holds`, `patron_fines`, `overdue_loans` | Look up patrons and loans |
+| `place_hold`, `cancel_hold`, `renew_loan` | Prepare a change, then wait for your Confirm |
+| `change_state` | See whether you confirmed |
+
+A change opens a page in your browser and waits there for Confirm. The AI cannot press it.
+
+The app's AI gets no names from Koha, only `[patron 12]`, unless you allowed names in `koha-assistant setup`. Everything
+else the tools return goes to the company behind the app, so its privacy rules apply.
+
+**More than one Koha?** Save each with its own name, `koha-api login --profile NAME`, and use
+`"args": ["--profile", "NAME", "mcp"]`.
 
 ## Troubleshooting
 
 | What you see | What to do |
 |---|---|
 | `koha-assistant: command not found`, right after the install | Run `pipx ensurepath`, then open a new terminal |
+| An AI app does not show `koha`, or says it could not start | Use the full path, check the commas in the config file, then quit the app and open it again. In a terminal, `koha-assistant mcp` must say `connected to` your Koha (stop it with Ctrl+C) |
 | `No Koha is set up yet.` | Run `koha-api login` |
 | `Cannot reach ...` | Check the address and the port, and that Koha is running. Then run `koha-api login` again |
 | `Koha does not know this client ID and secret.` | Copy both again, or make a new key, then run `koha-api login` |
