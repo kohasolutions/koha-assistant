@@ -94,6 +94,8 @@ def test_the_ai_gets_a_part_of_a_long_list_and_is_told(koha, koha_server):
     answer = table.for_ai(names=False)
     assert (len(table.rows), answer["rows_found"], len(answer["rows"])) == (40, 40, 25)
     assert "all 40 rows" in answer["more"]
+    in_an_app = table.for_ai(names=False, on_screen=False)["more"]
+    assert "25 of 40" in in_an_app and "screen" not in in_an_app
 
 
 def test_changing_tools_change_nothing(koha, koha_server):

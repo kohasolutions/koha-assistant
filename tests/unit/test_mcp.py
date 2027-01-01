@@ -47,13 +47,14 @@ def test_over_the_real_protocol(koha_server, home, tmp_path):
 
     async def talk():
         async with stdio_client(parameters) as (read, write), ClientSession(read, write) as session:
-            await session.initialize()
+            told = (await session.initialize()).instructions
             tools = (await session.list_tools()).tools
             good = await session.call_tool("find_patron", {"text": "Edna"})
             bad = await session.call_tool("find_patron", {})
-            return tools, good, bad
+            return told, tools, good, bad
 
-    tools, good, bad = anyio.run(talk)
+    told, tools, good, bad = anyio.run(talk)
+    assert "ask the user which one" in told
     assert len(tools) == 12
     assert {tool.name for tool in tools if not tool.annotations.read_only_hint} == {
         "place_hold",

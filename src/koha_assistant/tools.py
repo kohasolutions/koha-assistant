@@ -50,8 +50,9 @@ class Table:
             rows.append(shown)
         return {"title": self.title, "columns": self.columns, "rows": rows, "note": self.note}
 
-    def for_ai(self, names: bool) -> dict[str, Any]:
-        """Everything the AI may know. Without `names`, a patron is a number and personal columns are left out."""
+    def for_ai(self, names: bool, on_screen: bool = True) -> dict[str, Any]:
+        """Everything the AI may know. Without `names`, a patron is a number and personal columns are left out.
+        `on_screen`: the person sees the whole table too, as on our page but not in an AI app."""
         rows = []
         for row in self.rows[:AI_ROWS]:
             shown: Row = {}
@@ -66,7 +67,11 @@ class Table:
         if self.note:
             answer["note"] = self.note
         if len(self.rows) > AI_ROWS:
-            answer["more"] = f"The user's screen shows all {len(self.rows)} rows; these are the first {AI_ROWS}."
+            answer["more"] = (
+                f"The user's screen shows all {len(self.rows)} rows; these are the first {AI_ROWS}."
+                if on_screen
+                else f"These are the first {AI_ROWS} of {len(self.rows)} rows. The user does not see the others."
+            )
         return answer
 
     @property

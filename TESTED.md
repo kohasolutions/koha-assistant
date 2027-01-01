@@ -9,10 +9,10 @@ needs a person. No AI is set up in these checks: the unit tests use a scripted o
 
 | | |
 |---|---|
-| koha-assistant | 1.0.0 |
+| koha-assistant | 1.0.1 |
 | Koha | **26.11.00** (koha-testing-docker) |
 | Python | 3.12.3 on Linux |
-| Run at | 2026-12-30T03:58:31Z |
+| Run at | 2027-01-01T05:45:18Z |
 | Result | **38 passed, 0 failed** |
 
 - find a book: 3 copies, 3 free

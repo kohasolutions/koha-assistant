@@ -12,18 +12,70 @@ only after you press **Confirm**.
 
 It runs on your own computer and talks to Koha through its REST API. Nothing is installed on the Koha server.
 
-## Quick start
+## Step 1: Install Python and pipx
 
-You need Python 3.11 or newer and an API key of your Koha.
+koha-assistant is a Python program, so your computer needs Python first (3.11 or newer). It also needs pipx, a free
+tool that installs Python programs. You do this once. Only this step differs between Windows and Ubuntu.
+
+### On Windows
+
+1. Download Python from [python.org/downloads](https://www.python.org/downloads/), open the file and click **Install**.
+2. Click **Start**, type `PowerShell` and open it.
+3. Check Python. The first time, this may download it, so wait until it prints a number:
+
+   ```powershell
+   py --version
+   ```
+
+4. Install pipx:
+
+   ```powershell
+   py -m pip install --user pipx
+   py -m pipx ensurepath
+   ```
+
+5. **Close PowerShell and open it again**, so that it finds the new program.
+
+### On Ubuntu
+
+Use Ubuntu 24.04 or newer: the Python of 22.04 is too old. Open the Terminal:
+
+```bash
+sudo apt update
+sudo apt install python3 pipx
+pipx ensurepath
+```
+
+**Close the Terminal and open it again**, so that it finds the new programs.
+
+### On a Mac
+
+With [Homebrew](https://brew.sh): `brew install pipx`, then `pipx ensurepath`. Close the Terminal and open it again.
+
+### Check it
+
+```bash
+pipx --version
+```
+
+It must print a number. From here on, the commands are the same on every system.
+
+## Step 2: Install koha-assistant and open it
+
+You need an API key of your Koha.
 [How to switch the API on and make a key](https://github.com/kohasolutions/koha-api-client#before-you-start-switch-the-api-on-in-koha).
+Then, in PowerShell or the Terminal:
 
 ```bash
 pipx install koha-api-client
 pipx install koha-assistant
-koha-api login          # the address of your Koha and the key
+koha-api login          # asks for the address of your Koha and the key
 koha-assistant setup    # choose the AI, or none
-koha-assistant          # opens the page
+koha-assistant          # opens the page in your browser
 ```
+
+Next time, only the last command is needed. To stop it, press Ctrl+C. To get a newer version:
+`pipx upgrade koha-assistant`.
 
 ## What you can ask
 
@@ -60,7 +112,8 @@ Make a patron only for this program, with only these permissions:
    ([their prices](https://api-docs.deepseek.com/quick_start/pricing)). Its privacy policy says it stores personal data
    in China. The default model is `deepseek-flash`. What we checked with it: [AI-TESTED.md](AI-TESTED.md).
 2. **Claude**, with your own Anthropic key, also paid by use. The default model is `claude-opus-5-6`. If it declines a
-   question, Anthropic may answer with another Claude model. We have not yet run our checks with Claude.
+   question, Anthropic may answer with another Claude model. We checked Claude
+   [through MCP](#connect-it-to-claude-desktop-and-other-ai-apps-mcp), not yet with a key on this page.
 3. **Another server** that accepts the Anthropic Messages API, for example a model on your own computer. It must be able
    to use tools. We have not tested a particular local model yet: tell us what works for you.
 4. **None**.
@@ -98,15 +151,12 @@ inside the AI app you already use, and the app fetches the answer through koha-a
 
 Use the page that `koha-assistant` opens when you want to speak, press buttons or work without an AI.
 
-### Step 1: Install it and connect it to Koha
+### Before you connect
 
-```bash
-pipx install koha-api-client
-pipx install koha-assistant
-koha-api login          # the address of your Koha and the key
-```
+Do [step 1](#step-1-install-python-and-pipx) and [step 2](#step-2-install-koha-assistant-and-open-it) above. You can
+leave out `koha-assistant setup`.
 
-### Step 2: Find where the program is
+### Find where the program is
 
 An app started from a menu often does not know the short name `koha-assistant`, so give it the full path.
 
@@ -122,10 +172,9 @@ On Windows:
 where.exe koha-assistant
 ```
 
-### Step 3: Add it to your app
+### Add it to your app
 
-**Claude Desktop.** Open **Settings**, then **Developer**, then **Edit Config**. Put this in the file, with your own path
-from step 2:
+**Claude Desktop.** Open **Settings**, then **Developer**, then **Edit Config**. Put this in the file, with your own path:
 
 ```json
 {
@@ -147,13 +196,18 @@ On Windows, write each `\` in the path twice: `C:\\Users\\you\\...`. If the file
 claude mcp add --scope user koha -- koha-assistant mcp
 ```
 
-**Another app.** Look for "MCP servers" in its settings. Choose a local or stdio server, with the path from step 2 as the
+**Another app.** Look for "MCP servers" in its settings. Choose a local or stdio server, with that full path as the
 command and `mcp` as the argument.
 
-### Step 4: Try it
+### Try it
 
 Ask: "Which libraries are in my Koha?" The app may first ask if it may use the tool. Then try "Do we have Intermediate
 Perl, and is a copy free?"
+
+### Tested with Claude
+
+We asked Claude real questions about a real Koha this way, in Claude Code: [CLAUDE-TESTED.md](CLAUDE-TESTED.md) has every
+question, answer and check. We have not run the checks in the Claude Desktop app.
 
 ### What the app can use
 
@@ -176,6 +230,7 @@ else the tools return goes to the company behind the app, so its privacy rules a
 
 | What you see | What to do |
 |---|---|
+| `pipx: command not found`, or Windows does not recognise `pipx` | [Install Python and pipx](#step-1-install-python-and-pipx), then open a new terminal |
 | `koha-assistant: command not found`, right after the install | Run `pipx ensurepath`, then open a new terminal |
 | An AI app does not show `koha`, or says it could not start | Use the full path, check the commas in the config file, then quit the app and open it again. In a terminal, `koha-assistant mcp` must say `connected to` your Koha (stop it with Ctrl+C) |
 | `No Koha is set up yet.` | Run `koha-api login` |
@@ -199,7 +254,7 @@ More about the Koha key and the API:
 ## How it is tested
 
 Every release is run against a real Koha with a real browser: [TESTED.md](https://github.com/kohasolutions/koha-assistant/blob/main/TESTED.md)
-lists the version and each check.
+lists the version and each check. The checks with a real AI: [DeepSeek](AI-TESTED.md) and [Claude](CLAUDE-TESTED.md).
 
 ## Help and changes
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.1]
+
+- In an AI app (`koha-assistant mcp`), the AI is now told to ask when several patrons or books fit. Claude chose one itself
+  and said so; the change still waited for Confirm
+- In an AI app, a long list no longer says that all its rows are on your screen
+- Checked with Claude: [CLAUDE-TESTED.md](CLAUDE-TESTED.md)
+
 ## [1.0.0]
 
 First release.
