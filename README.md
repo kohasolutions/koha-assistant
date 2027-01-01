@@ -93,6 +93,29 @@ The same tools work in apps that support MCP:
 A change opens a page in your browser and waits there for Confirm. The AI cannot press it. The app's own AI gets no names
 from Koha unless you allowed them in `koha-assistant setup`.
 
+## Troubleshooting
+
+| What you see | What to do |
+|---|---|
+| `koha-assistant: command not found`, right after the install | Run `pipx ensurepath`, then open a new terminal |
+| `No Koha is set up yet.` | Run `koha-api login` |
+| `Cannot reach ...` | Check the address and the port, and that Koha is running. Then run `koha-api login` again |
+| `Koha does not know this client ID and secret.` | Copy both again, or make a new key, then run `koha-api login` |
+| `The key works, but its patron may not do this` | Give the key's patron the permission the message names |
+| `Port 8765 is in use.` | It may be running already. If not: `koha-assistant --port 8766` |
+| `This page is from an earlier start.` | Close the tab and open the address `koha-assistant` printed |
+| A question only searches the catalogue | No AI is set up: run `koha-assistant setup`, then start it again |
+| `The AI service did not accept the key.` | Run `koha-assistant setup` with the right key, then start it again |
+| `The AI service refused the request (402)` | With DeepSeek, your balance is used up: top it up |
+| `The AI service has no model ...` | Run `koha-assistant setup` with the right model name, then start it again |
+| `The AI service is busy or its limit is reached.` | Try again in a minute, or use the buttons |
+| `The AI service cannot be reached.` | Check your internet connection. The buttons work without the AI |
+| `The browser may not use the microphone.` | Allow it with the icon beside the address of the page |
+| `This browser has no speech recognition.` | Use Chrome, Edge or Safari, or type |
+
+More about the Koha key and the API:
+[troubleshooting of koha-api-client](https://github.com/kohasolutions/koha-api-client#troubleshooting).
+
 ## How it is tested
 
 Every release is run against a real Koha with a real browser: [TESTED.md](https://github.com/kohasolutions/koha-assistant/blob/main/TESTED.md)
